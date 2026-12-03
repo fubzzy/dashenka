@@ -191,9 +191,18 @@ function show(id,soft){
 $('toPhotos').onclick=()=>{$('veil').classList.remove('on');show('photos',true)};
 $('toMail').onclick=()=>show('mail',true);
 
-// фото: если файл photos/N.jpg существует, он подставится сам
+// фото: пробует разные папки и расширения (на GitHub важен регистр букв)
 document.querySelectorAll('[data-photo]').forEach(s=>{
- const im=new Image();im.onload=()=>{s.textContent='';im.style.objectPosition=s.dataset.pos||'center';s.appendChild(im)};im.src=s.dataset.photo;
+ const n=s.dataset.photo.match(/(\d+)\./)[1];
+ const tries=[];
+ ['photos/','Photos/','images/',''].forEach(d=>['jpg','jpeg','JPG','JPEG','png','PNG','webp'].forEach(e=>tries.push(d+n+'.'+e)));
+ (function next(i){
+  if(i>=tries.length){s.textContent='не нашёл фото '+n;return}
+  const im=new Image();
+  im.onload=()=>{s.textContent='';im.style.objectPosition=s.dataset.pos||'center';s.appendChild(im)};
+  im.onerror=()=>next(i+1);
+  im.src=tries[i];
+ })(0);
 });
 
 $('seal').onclick=()=>{
